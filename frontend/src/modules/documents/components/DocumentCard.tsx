@@ -50,7 +50,12 @@ const getFormatColor = (type: string) => {
     }
 };
 
+import { useAuthStore } from "@/stores/authStore";
+
 export const DocumentCard = ({ document, onClick, onContextMenu, thumbnailUrl, draggable = true, isSelected }: DocumentCardProps) => {
+    const token = useAuthStore((state) => state.token);
+    const API_BASE = import.meta.env.VITE_API_BASE_URL || "";
+
     // useDraggable for drag-to-folder
     const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
         id: `doc-${document.id}`,
@@ -63,7 +68,23 @@ export const DocumentCard = ({ document, onClick, onContextMenu, thumbnailUrl, d
     const colorClass = getFormatColor(document.type || "unknown");
 
     // Prefer passed thumbnail url (from batch API), fallback to document property if any
-    const finalThumbnail = thumbnailUrl || document.thumbnail_url;
+    let finalThumbnail = thumbnailUrl || document.thumbnail_url;
+    
+    if (finalThumbnail && !finalThumbnail.startsWith("blob:") && !finalThumbnail.startsWith("data:")) {
+        // Ensure absolute URL
+        if (finalThumbnail.startsWith("/")) {
+            finalThumbnail = `${API_BASE}${finalThumbnail}`;
+        }
+        try {
+            const urlObj = new URL(finalThumbnail, window.location.origin);
+            if (token && !urlObj.searchParams.has("token")) {
+                urlObj.searchParams.set("token", token);
+            }
+            finalThumbnail = urlObj.toString();
+        } catch (e) {
+            // Ignore invalid URLs
+        }
+    }
 
     return (
         <motion.div

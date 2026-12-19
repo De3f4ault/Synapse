@@ -375,7 +375,13 @@ const ChatMessageComponent = ({
 
           // ── Text ──
           if (part.type === "text") {
-            const text = (part as any).text || "";
+            let text = (part as any).text || "";
+            // Strip leaked JSON tool calls from open-source reasoning models
+            const leakedToolCallRe = /^\{\s*"name"\s*:\s*"[^"]+"\s*,\s*"(?:arguments|args)"\s*:\s*\{[^{}]*\}\s*\}/;
+            const match = text.match(leakedToolCallRe);
+            if (match) {
+              text = text.slice(match[0].length).trim();
+            }
             if (!text) return null;
             if (hasHighlights) {
               return (

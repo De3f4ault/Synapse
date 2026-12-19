@@ -9,14 +9,26 @@
  * - Live React preview using Sandpack
  */
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, lazy, Suspense } from "react";
 import { X, Copy, Download, Code, ChevronLeft, FileText } from "lucide-react";
 import { toast } from "sonner";
 import { useArtifactStore } from "../state/artifactStore";
-import { ReactArtifactPreview } from "./ReactArtifactPreview";
-import { CodeView } from "./CodeView";
+// Lazy-loaded: prism-react-renderer (~250 KB gzip) only needed when panel is open
+const CodeView = lazy(() => import('./CodeView').then(m => ({ default: m.CodeView })));
+// Lazy-loaded: @codesandbox/sandpack-react is massive — only fetched for React artifacts
+const ReactArtifactPreview = lazy(() =>
+    import('./ReactArtifactPreview').then(m => ({ default: m.ReactArtifactPreview }))
+);
 import { MarkdownRenderer } from "@/shared/rendering/MarkdownRenderer";
 import "./ArtifactPanel.css";
+
+const ArtifactCodeSkeleton: React.FC = () => (
+  <div className="p-4 space-y-2 animate-pulse">
+    {Array.from({ length: 12 }).map((_, i) => (
+      <div key={i} className="h-4 rounded bg-zinc-800/60" style={{ width: `${60 + Math.random() * 35}%` }} />
+    ))}
+  </div>
+);
 
 export function ArtifactPanel() {
   const { activeArtifact, isPanelOpen, panelWidth, closePanel, setPanelWidth } =
@@ -165,25 +177,30 @@ export function ArtifactPanel() {
       {/* Content */}
       <div className="artifact-panel-content">
         {isReactArtifact ? (
-          <ReactArtifactPreview
-            artifact={activeArtifact}
-            height="100%"
-            showEditor
-            onFixWithAI={(code, error) => {
-              console.log("Fix with AI:", { code, error });
-              toast.info("AI fix coming soon!");
-            }}
-          />
+          // Lazy: Sandpack (~1 MB) only loaded for React artifact previews
+          <Suspense fallback={<ArtifactCodeSkeleton />}>
+            <ReactArtifactPreview
+              artifact={activeArtifact}
+              height="100%"
+              showEditor
+              onFixWithAI={(code, error) => {
+                console.log("Fix with AI:", { code, error });
+                toast.info("AI fix coming soon!");
+              }}
+            />
+          </Suspense>
         ) : isMarkdownArtifact ? (
           <div className="artifact-panel-markdown">
             <MarkdownRenderer content={artifactContent} />
           </div>
         ) : (
-          <CodeView
-            code={artifactContent}
-            language={activeArtifact.language || "typescript"}
-            showLineNumbers
-          />
+          <Suspense fallback={<ArtifactCodeSkeleton />}>
+            <CodeView
+              code={artifactContent}
+              language={activeArtifact.language || "typescript"}
+              showLineNumbers
+            />
+          </Suspense>
         )}
       </div>
     </div>

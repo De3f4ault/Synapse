@@ -12,15 +12,44 @@
  * - [Source N] → CitationBadge inline rendering (via rehype-raw)
  */
 
-import React, { useMemo } from 'react';
+import React, { useMemo, Suspense } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
 import rehypeRaw from 'rehype-raw';
 import 'katex/dist/katex.min.css';
-import { CodeBlock } from './components/CodeBlock';
-import { MermaidBlock } from './components/MermaidBlock';
+
+// ── Lazy-loaded heavy components ─────────────────────────────────────────────
+// CRITICAL: Both mermaid (~1.45 MB) and react-syntax-highlighter are deferred
+// so they are NOT downloaded on initial page load. They load on first render only.
+const CodeBlock = React.lazy(() =>
+    import('./components/CodeBlock').then(m => ({ default: m.CodeBlock }))
+);
+const MermaidBlock = React.lazy(() =>
+    import('./components/MermaidBlock').then(m => ({ default: m.MermaidBlock }))
+);
+
+// ── Skeleton fallbacks (zero-dependency, renders instantly) ──────────────────
+const DiagramSkeleton: React.FC<{ content: string }> = ({ content }) => (
+    <div className="my-4 p-4 rounded-lg bg-slate-900/50 border border-border/50 animate-pulse">
+        <div className="flex items-center gap-2 mb-2">
+            <div className="w-3 h-3 rounded-full bg-border/50" />
+            <div className="h-3 w-24 rounded bg-border/50" />
+        </div>
+        <pre className="text-xs text-muted-foreground/40 overflow-hidden max-h-16">{content.slice(0, 80)}…</pre>
+    </div>
+);
+
+const CodeSkeleton: React.FC = () => (
+    <div className="my-2 rounded-lg bg-zinc-900/80 border border-zinc-700/50 p-3 animate-pulse">
+        <div className="space-y-2">
+            <div className="h-3 w-3/4 rounded bg-zinc-700/60" />
+            <div className="h-3 w-1/2 rounded bg-zinc-700/60" />
+            <div className="h-3 w-2/3 rounded bg-zinc-700/60" />
+        </div>
+    </div>
+);
 import { cn } from '@/lib/utils';
 import { ChatFlashcardSet } from '@/pages/chat/core/components/ChatFlashcardSet';
 import { ChatQuizPreview } from '@/pages/chat/core/components/ChatQuizPreview';
@@ -209,9 +238,13 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({
                 );
             }
 
-            // ── Mermaid diagrams ──────────────────────────────────────────
+            // ── Mermaid diagrams (lazy — ~1.45 MB deferred until first use) ──
             if (language === 'mermaid') {
-                return <MermaidBlock content={codeContent} />;
+                return (
+                    <Suspense fallback={<DiagramSkeleton content={codeContent} />}>
+                        <MermaidBlock content={codeContent} />
+                    </Suspense>
+                );
             }
 
             // ── Study Blocks: synapse-flashcards ──────────────────────────
@@ -280,7 +313,12 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({
                 return onCodeBlock(language, codeContent);
             }
 
-            return <CodeBlock content={codeContent} language={language || 'text'} showLineNumbers={isMultiLine} />;
+            // Code block (lazy — react-syntax-highlighter deferred until first use)
+            return (
+                <Suspense fallback={<CodeSkeleton />}>
+                    <CodeBlock content={codeContent} language={language || 'text'} showLineNumbers={isMultiLine} />
+                </Suspense>
+            );
         },
 
         // Pre wrapper - handled by code block
