@@ -9,8 +9,9 @@ The neural core of the Synapse ecosystem. This FastAPI-powered engine orchestrat
 - **ORM**: SQLAlchemy 2.0 (Async) + Alembic (Migrations)
 - **Validation**: Pydantic v2
 - **AI/LLM**: LiteLLM (Router + Fallback), Custom ReAct Agent, OpenAI/DeepSeek/Gemini (Cloud), Ollama (Local/Private)
-- **Search**: PGVector (Semantic Search & RAG)
-- **Task Queue**: Celery (Async Jobs - planned)
+- **Search & Vector DB**: Qdrant (embedding chunks) + PGVector (relational vectors and semantic cache)
+- **Cache**: PostgreSQL-backed `PgCacheClient` (using high-performance `UNLOGGED` tables)
+- **Task Queue**: Celery (Active; Cpu-bound and I/O-bound queues + Celery Beat scheduler)
 
 ## Key Components
 
@@ -146,6 +147,7 @@ See the `docs/` folder for detailed guides:
 - [Celery Quickstart](docs/CELERY_QUICKSTART.md) - Getting started with background tasks
 - [Celery Deployment](docs/CELERY_DEPLOYMENT.md) - Production Celery setup
 - [Multi-Distro Support](docs/MULTI_DISTRO_SUPPORT.md) - Linux distribution compatibility
+- [Caching System](docs/CACHING_SYSTEM.md) - Detailed guide on the PostgreSQL unlogged caching system and RAG semantic caching
 
 ## Makefile Commands
 

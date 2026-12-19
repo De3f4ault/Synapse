@@ -78,8 +78,8 @@ For more commands and detailed documentation, run `make help` or see [QUICKSTART
 | Layer | Technologies |
 | :--- | :--- |
 | **Frontend** | React 18, Vite, Tailwind, Framer Motion, Zustand |
-| **Backend** | FastAPI, Python 3.11, LangChain, Pydantic v2 |
-| **Data** | PostgreSQL, SQLAlchemy, PGVector |
+| **Backend** | FastAPI, Python 3.11, LangChain, Pydantic v2, Celery |
+| **Data** | PostgreSQL (with PGVector & UNLOGGED cache tables), Qdrant |
 
 ---
 

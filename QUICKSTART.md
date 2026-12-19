@@ -4,8 +4,7 @@
 
 - Python 3.11+
 - Node.js 18+
-- PostgreSQL 16+
-- Redis or Valkey
+- PostgreSQL 18+ (or ParadeDB 0.23.4+ as used in the Docker environment)
 - Qdrant vector database
 
 ## Development

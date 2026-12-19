@@ -62,6 +62,13 @@ services:
       dockerfile: Dockerfile
     container_name: synapse-postgres
     restart: unless-stopped
+    # Override cron.database_name so pg_cron can be installed in the 'synapse'
+    # database. The paradedb base image defaults this to 'postgres', which causes
+    # "can only create extension in database postgres" if you install it elsewhere.
+    # -c flags take precedence over postgresql.conf without touching the image.
+    command: >
+      postgres
+      -c cron.database_name=synapse
     environment:
       POSTGRES_DB: synapse
       POSTGRES_USER: postgres
