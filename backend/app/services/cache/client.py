@@ -80,15 +80,5 @@ async def close_cache() -> None:
         logger.info("pg_cache_closed")
 
 
-# ============================================================================
-# Backward Compatibility Aliases
-# ============================================================================
-# Some modules import these names. Keep them working during migration.
-
-# get_redis -> get_cache (same return type interface)
-get_redis = get_cache
-init_redis = init_cache
-close_redis = close_cache
-
 # Re-export CacheClient as an alias for PgCacheClient
 CacheClient = PgCacheClient

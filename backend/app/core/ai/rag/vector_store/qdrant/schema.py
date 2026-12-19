@@ -70,7 +70,7 @@ def get_collection_schema(
             size=colbert_dim,
             distance=models.Distance.COSINE,
             multivector_config=models.MultiVectorConfig(
-                comparator=models.MultiVectorComparator.MAX_SIM
+                max_sim=True
             ),
             # m=0: no ANN HNSW graph for colbert — it is NEVER searched by ANN.
             # MaxSim reranking uses HasId filter → brute-force over candidate set only.
